@@ -8,17 +8,15 @@
     android:fitsSystemWindows="true"
     tools:context=".MainActivity">
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
-        android:id="@+id/main"
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fitsSystemWindows="false">
+        android:layout_height="match_parent">
 
         <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/appBarLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorPrimary"
-            android:fitsSystemWindows="true">
+            android:background="?attr/colorPrimary">
 
             <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/topAppBar"
@@ -26,7 +24,7 @@
                 android:layout_height="?attr/actionBarSize"
                 app:navigationIcon="@android:drawable/ic_menu_sort_by_size"
                 app:navigationIconTint="?attr/colorOnPrimary">
-                
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnTitle"
                     android:layout_width="wrap_content"
@@ -40,7 +38,7 @@
                     app:rippleColor="?attr/colorOnPrimary"
                     app:backgroundTint="#20FFFFFF"
                     app:cornerRadius="8dp"/>
-                    
+
             </com.google.android.material.appbar.MaterialToolbar>
 
             <LinearLayout
@@ -124,79 +122,84 @@
         </com.google.android.material.appbar.AppBarLayout>
 
         <LinearLayout
+            android:id="@+id/footer_layout"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:background="?attr/colorSurfaceVariant"
             android:orientation="vertical"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+            android:padding="16dp">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvShifts"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:clipToPadding="false" />
-
-            <!-- Buttons Layout -->
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/tvTotalHours"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
-                android:clipToPadding="false"
-                android:background="?android:colorBackground">
-
-                <!-- Start Shift Button (Middle, Circular) -->
-                <com.google.android.material.floatingactionbutton.FloatingActionButton
-                    android:id="@+id/fabStartShift"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:contentDescription="Start Shift"
-                    app:srcCompat="@android:drawable/ic_media_play"
-                    app:tint="?attr/colorOnPrimaryContainer"
-                    app:backgroundTint="?attr/colorPrimaryContainer"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"/>
-
-                <!-- Add Shift Button (Right, Rectangle) -->
-                <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                    android:id="@+id/fabAddShift"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Add Shift"
-                    android:textColor="?attr/colorOnTertiaryContainer"
-                    app:backgroundTint="?attr/colorTertiaryContainer"
-                    app:icon="@android:drawable/ic_input_add"
-                    app:iconTint="?attr/colorOnTertiaryContainer"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"/>
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <!-- Total Hours Footer -->
-            <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_gravity="center_horizontal"
+                android:text="Total Time: 00:00"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold"/>
+            
+            <TextView
+                android:id="@+id/tvTotalSalary"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="?attr/colorSurfaceVariant"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:padding="16dp">
-
-                <TextView
-                    android:id="@+id/tvTotalHours"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Total Time: 00:00"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textStyle="bold"/>
-
-            </LinearLayout>
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="4dp"
+                android:text="Total Salary: 0.00"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold"
+                android:visibility="gone"/>
 
         </LinearLayout>
 
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/buttons_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_above="@id/footer_layout"
+            android:padding="16dp"
+            android:clipToPadding="false"
+            android:background="?android:colorBackground">
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabStartShift"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Start Shift"
+                app:srcCompat="@android:drawable/ic_media_play"
+                app:tint="?attr/colorOnPrimaryContainer"
+                app:backgroundTint="?attr/colorPrimaryContainer"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                android:id="@+id/fabAddShift"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Add Shift"
+                android:textColor="?attr/colorOnTertiaryContainer"
+                app:backgroundTint="?attr/colorTertiaryContainer"
+                app:icon="@android:drawable/ic_input_add"
+                app:iconTint="?attr/colorOnTertiaryContainer"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvShifts"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/appBarLayout"
+            android:layout_above="@id/buttons_layout"
+            android:clipToPadding="false" />
+
+    </RelativeLayout>
 
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/navigationView"

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".StatisticsActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="Statistics and Wage" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Settings"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:layout_marginBottom="16dp"/>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Enter Hourly Wage">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etHourlyWage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:hint="Currency Symbol"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/actCurrencySymbol"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        android:text="₪" 
+                        />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <Button
+                    android:id="@+id/btnSaveWage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="16dp"
+                    android:text="Save Settings" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="4dp">
+            
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:background="?attr/colorPrimaryVariant"
+                    android:paddingVertical="8dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPrevMonthStats"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:icon="@android:drawable/ic_media_previous"
+                        app:iconTint="?attr/colorOnPrimary" />
+
+                    <TextView
+                        android:id="@+id/tvCurrentMonthStats"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="October 2023"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnPrimary"
+                        android:textStyle="bold"
+                        android:paddingHorizontal="16dp"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNextMonthStats"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:icon="@android:drawable/ic_media_next"
+                        app:iconTint="?attr/colorOnPrimary" />
+
+                </LinearLayout>
+
+                <TableLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp"
+                    android:stretchColumns="1">
+
+                    <TableRow>
+                        <TextView android:text="100% (Regular):" android:padding="8dp"/>
+                        <TextView android:id="@+id/tvHours100" android:text="0.0 h" android:gravity="end" android:padding="8dp" android:textStyle="bold"/>
+                    </TableRow>
+                    <TableRow>
+                        <TextView android:text="125% (Overtime):" android:padding="8dp"/>
+                        <TextView android:id="@+id/tvHours125" android:text="0.0 h" android:gravity="end" android:padding="8dp" android:textStyle="bold"/>
+                    </TableRow>
+                    <TableRow>
+                        <TextView android:text="150% (High OT/Shabbat):" android:padding="8dp"/>
+                        <TextView android:id="@+id/tvHours150" android:text="0.0 h" android:gravity="end" android:padding="8dp" android:textStyle="bold"/>
+                    </TableRow>
+                    <TableRow>
+                        <TextView android:text="175% (Shabbat OT):" android:padding="8dp"/>
+                        <TextView android:id="@+id/tvHours175" android:text="0.0 h" android:gravity="end" android:padding="8dp" android:textStyle="bold"/>
+                    </TableRow>
+                    <TableRow>
+                        <TextView android:text="200% (Max OT):" android:padding="8dp"/>
+                        <TextView android:id="@+id/tvHours200" android:text="0.0 h" android:gravity="end" android:padding="8dp" android:textStyle="bold"/>
+                    </TableRow>
+                    <View android:layout_height="1dp" android:background="?attr/colorOutlineVariant" android:layout_marginVertical="8dp"/>
+                    <TableRow>
+                        <TextView android:text="Total Estimated Salary:" android:padding="8dp" android:textStyle="bold"/>
+                        <TextView android:id="@+id/tvTotalEstimatedSalary" android:text="0.00" android:gravity="end" android:padding="8dp" android:textStyle="bold" android:textColor="?attr/colorPrimary"/>
+                    </TableRow>
+
+                </TableLayout>
+                
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+</ScrollView>
