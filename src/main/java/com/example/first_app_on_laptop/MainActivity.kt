@@ -63,7 +63,7 @@ class MainActivity : AppCompatActivity() {
 
     private val shiftUpdateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == "com.example.first_app_on_laptop.SHIFT_UPDATED") {
+            if (intent.action == ShiftWidgetProvider.SHIFT_UPDATED) {
                 loadShifts()
                 loadActiveShift()
                 updateMonthDisplay()
@@ -81,7 +81,7 @@ class MainActivity : AppCompatActivity() {
 
         loadShifts()
 
-        val intentFilter = IntentFilter("com.example.first_app_on_laptop.SHIFT_UPDATED")
+        val intentFilter = IntentFilter(ShiftWidgetProvider.SHIFT_UPDATED)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(shiftUpdateReceiver, intentFilter, RECEIVER_EXPORTED)
         } else {
@@ -145,11 +145,11 @@ class MainActivity : AppCompatActivity() {
         loadActiveShift()
 
         fabStartShift.setOnClickListener {
-             if (activeShift == null) {
-                startNewShift()
-            } else {
-                endCurrentShift()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return@setOnClickListener
             }
+            sendBroadcast(Intent(this, ShiftToggleReceiver::class.java))
         }
 
         updateMonthDisplay()
@@ -165,46 +165,6 @@ class MainActivity : AppCompatActivity() {
         loadShifts()
         loadActiveShift()
         updateMonthDisplay()
-    }
-
-    private fun startNewShift() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            return
-        }
-
-        val calendar = java.util.Calendar.getInstance()
-        val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(calendar.time)
-        val startTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(calendar.time)
-
-        activeShift = Shift(System.currentTimeMillis(), date, startTime, "")
-        saveActiveShift()
-        loadActiveShift()
-
-        val serviceIntent = Intent(this, ShiftService::class.java).apply {
-            putExtra("EXTRA_START_TIME", startTime)
-        }
-        startService(serviceIntent)
-
-        sendBroadcast(Intent("com.example.first_app_on_laptop.SHIFT_UPDATED"))
-        Toast.makeText(this, "Shift Started at $startTime", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun endCurrentShift() {
-        val calendar = java.util.Calendar.getInstance()
-        val endTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(calendar.time)
-
-        val finalShift = activeShift!!.copy(endTime = endTime)
-        addShift(finalShift)
-
-        activeShift = null
-        saveActiveShift()
-        loadActiveShift()
-
-        stopService(Intent(this, ShiftService::class.java))
-
-        sendBroadcast(Intent("com.example.first_app_on_laptop.SHIFT_UPDATED"))
-        Toast.makeText(this, "Shift Ended at $endTime", Toast.LENGTH_SHORT).show()
     }
 
     private fun saveShifts() {

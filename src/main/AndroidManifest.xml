@@ -31,8 +31,22 @@
         <service 
             android:name=".ShiftService"
             android:foregroundServiceType="dataSync" />
+        <service 
+            android:name=".WidgetUpdateService"
+            android:foregroundServiceType="dataSync" />
             
         <receiver android:name=".ShiftNotificationReceiver" />
+        <receiver android:name=".ShiftToggleReceiver" />
+        <receiver android:name=".WidgetUpdateReceiver" />
+
+        <receiver android:name=".ShiftWidgetProvider" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/shift_widget_provider_info" />
+        </receiver>
 
     </application>
 

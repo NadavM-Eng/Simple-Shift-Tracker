@@ -18,10 +18,10 @@ class ShiftService : Service() {
         const val NOTIFICATION_ID = 1
     }
 
-    override fun onStartCommand(intent: Intent, flags: Int, startId: Int): Int {
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createNotificationChannel()
 
-        val startTime = intent.getStringExtra("EXTRA_START_TIME") ?: "00:00"
+        val startTime = intent?.getStringExtra("EXTRA_START_TIME") ?: "00:00"
 
         val notificationIntent = Intent(this, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE)
@@ -65,7 +65,7 @@ class ShiftService : Service() {
         }
     }
 
-    override fun onBind(intent: Intent): IBinder? {
+    override fun onBind(intent: Intent?): IBinder? {
         return null
     }
 }
