@@ -1,9 +1,14 @@
 package com.example.first_app_on_laptop
 
+import android.Manifest
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,9 +16,11 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -44,6 +51,26 @@ class MainActivity : AppCompatActivity() {
     private val currentMonthCalendar = java.util.Calendar.getInstance()
     private var activeShift: Shift? = null
 
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            Toast.makeText(this, "Permission granted. You can now start a shift.", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "Notification permission denied.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val shiftUpdateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == "com.example.first_app_on_laptop.SHIFT_UPDATED") {
+                loadShifts()
+                loadActiveShift()
+                updateMonthDisplay()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -53,6 +80,13 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         loadShifts()
+
+        val intentFilter = IntentFilter("com.example.first_app_on_laptop.SHIFT_UPDATED")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(shiftUpdateReceiver, intentFilter, RECEIVER_EXPORTED)
+        } else {
+            registerReceiver(shiftUpdateReceiver, intentFilter)
+        }
 
         drawerLayout = findViewById(R.id.drawerLayout)
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED)
@@ -111,7 +145,7 @@ class MainActivity : AppCompatActivity() {
         loadActiveShift()
 
         fabStartShift.setOnClickListener {
-            if (activeShift == null) {
+             if (activeShift == null) {
                 startNewShift()
             } else {
                 endCurrentShift()
@@ -121,22 +155,38 @@ class MainActivity : AppCompatActivity() {
         updateMonthDisplay()
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        unregisterReceiver(shiftUpdateReceiver)
+    }
+    
     override fun onResume() {
         super.onResume()
+        loadShifts()
+        loadActiveShift()
         updateMonthDisplay()
     }
 
     private fun startNewShift() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+
         val calendar = java.util.Calendar.getInstance()
         val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(calendar.time)
         val startTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(calendar.time)
 
         activeShift = Shift(System.currentTimeMillis(), date, startTime, "")
         saveActiveShift()
+        loadActiveShift()
 
-        fabStartShift.contentDescription = "End Shift"
-        fabStartShift.setImageResource(android.R.drawable.ic_media_pause)
+        val serviceIntent = Intent(this, ShiftService::class.java).apply {
+            putExtra("EXTRA_START_TIME", startTime)
+        }
+        startService(serviceIntent)
 
+        sendBroadcast(Intent("com.example.first_app_on_laptop.SHIFT_UPDATED"))
         Toast.makeText(this, "Shift Started at $startTime", Toast.LENGTH_SHORT).show()
     }
 
@@ -149,10 +199,11 @@ class MainActivity : AppCompatActivity() {
 
         activeShift = null
         saveActiveShift()
+        loadActiveShift()
 
-        fabStartShift.contentDescription = "Start Shift"
-        fabStartShift.setImageResource(android.R.drawable.ic_media_play)
+        stopService(Intent(this, ShiftService::class.java))
 
+        sendBroadcast(Intent("com.example.first_app_on_laptop.SHIFT_UPDATED"))
         Toast.makeText(this, "Shift Ended at $endTime", Toast.LENGTH_SHORT).show()
     }
 
